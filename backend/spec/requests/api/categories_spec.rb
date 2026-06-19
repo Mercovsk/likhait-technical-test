@@ -47,7 +47,7 @@ RSpec.describe "Api::Categories", type: :request do
           post "/api/categories", params: invalid_params
         }.not_to change(Category, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
 
         json = JSON.parse(response.body)
         expect(json).to have_key("errors")
@@ -73,7 +73,7 @@ RSpec.describe "Api::Categories", type: :request do
       it "leaves record unchanged and returns a 422 status" do
         put "/api/categories/#{existing_category.id}", params: { category: { name: "" } }
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
 
         existing_category.reload
         expect(existing_category.name).to eq("Utilities")

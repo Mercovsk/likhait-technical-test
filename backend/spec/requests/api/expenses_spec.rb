@@ -65,7 +65,7 @@ RSpec.describe "Api::Expenses", type: :request do
           post "/api/expenses", params: invalid_params, as: :json
         }.not_to change(Expense, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
 
         json = JSON.parse(response.body)
         expect(json).to have_key("errors")
@@ -85,7 +85,7 @@ RSpec.describe "Api::Expenses", type: :request do
           post "/api/expenses", params: invalid_params, as: :json
         }.not_to change(Expense, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
 
         json = JSON.parse(response.body)
         expect(json).to have_key("errors")
@@ -127,7 +127,7 @@ RSpec.describe "Api::Expenses", type: :request do
         },
         as: :json
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
 
         existing_expense.reload
         expect(existing_expense.description).to eq("Dinner")
