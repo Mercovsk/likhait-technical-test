@@ -63,9 +63,12 @@ RSpec.describe "Api::Expenses", type: :request do
 
         expect {
           post "/api/expenses", params: invalid_params, as: :json
-        }.to change(Expense, :count).by(1)
+        }.not_to change(Expense, :count)
 
-        expect(response).to have_http_status(:created)
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        json = JSON.parse(response.body)
+        expect(json).to have_key("errors")
       end
 
       it "with empty descriptions" do
@@ -80,10 +83,67 @@ RSpec.describe "Api::Expenses", type: :request do
 
         expect {
           post "/api/expenses", params: invalid_params, as: :json
-        }.to change(Expense, :count).by(1)
+        }.not_to change(Expense, :count)
 
-        expect(response).to have_http_status(:created)
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        json = JSON.parse(response.body)
+        expect(json).to have_key("errors")
+        
       end
+    end
+  end
+
+  describe "PUT /api/expenses/:id" do
+    let!(:existing_expense) { Expense.create!(description: "Dinner", amount: 45.00, category: food_category, date: Date.today) }
+
+    context "with valid parameters" do
+      it "updates the expense details and return a 200 status" do
+        put "/api/expenses/#{existing_expense.id}",
+        params: {
+          expense: {
+            description: "Client Dinner",
+            amount: 120.00
+          }
+        },
+        as: :json
+
+      expect(response).to have_http_status(:ok)
+
+      existing_expense.reload
+      expect(existing_expense.description).to eq("Client Dinner")
+      expect(existing_expense.amount).to eq(120.00)
+      end
+    end
+
+    context "with invalid parameters" do
+      it "refuses to update with a blank description and returns a 422 status" do
+        put "/api/expenses/#{existing_expense.id}",
+        params: {
+          expense: {
+            description: "",
+            amount: -120.00
+          }
+        },
+        as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        existing_expense.reload
+        expect(existing_expense.description).to eq("Dinner")
+      end
+    end
+  end
+
+  describe "DELETE /api/expenses/:id" do
+    let!(:existing_expense) { Expense.create!(description: "Accidental Charge", amount: 10.00, category: food_category, date: Date.today) }
+
+    it "destroys the specified expense and returns a 204 status" do
+      expect {
+        delete "/api/expenses/#{existing_expense.id}"
+      }.to change(Expense, :count).by(-1)
+
+      expect(response).to have_http_status(:no_content)
     end
   end
 end
