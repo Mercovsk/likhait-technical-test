@@ -5,7 +5,7 @@ RSpec.describe Category, type: :model do
 
     describe "Validations" do
         it "is valid with a valid name" do
-            category = Category.new(valid_attributres)
+            category = Category.new(valid_attributes)
             expect(category).to be_valid
         end
 

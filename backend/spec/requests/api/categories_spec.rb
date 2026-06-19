@@ -25,7 +25,7 @@ RSpec.describe "Api::Categories", type: :request do
 
   describe "POST /api/categories" do
     context "with valid parameters" do
-      let(:valid_params) { category: { name: "Entertainment" } }
+      let(:valid_params) { { category: { name: "Entertainment" } } }
 
       it "creates a new Category and returns a 201 status" do
         expect {
@@ -40,7 +40,7 @@ RSpec.describe "Api::Categories", type: :request do
     end
 
     context "with invalid parameters" do
-      let(:invalid_params) { category: { name: "" } }
+      let(:invalid_params) { { category: { name: "" } } }
 
       it "does not create a Category and returns a 422 status" do
         expect {
@@ -56,7 +56,7 @@ RSpec.describe "Api::Categories", type: :request do
   end
 
   describe "PUT /api/categories/:id" do
-    let!(existing_category) { Category.create!(name: "Utilities") }
+    let!(:existing_category) { Category.create!(name: "Utilities") }
 
     context "with valid parameters" do
       it "updates the category and return a 200 status" do
@@ -89,7 +89,7 @@ RSpec.describe "Api::Categories", type: :request do
         delete "/api/categories/#{target_category.id}"
       }.to change(Category, :count).by(-1)
 
-      expect(response).to have_http_status(:no_context)
+      expect(response).to have_http_status(:no_content)
     end
   end
 end
