@@ -141,16 +141,21 @@ while current_date <= end_date
       amount += rand(0..99) / 100.0
 
       # Create the expense with created_at set to the date
-      Expense.create!(
-        description: template[:description],
-        amount: amount,
-        category: category,
-        date: current_date,
-        created_at: current_date,
-        updated_at: current_date
-      )
+      begin
+        Expense.create!(
+          description: template[:description],
+          amount: amount,
+          category: category,
+          date: current_date,
+          created_at: current_date,
+          updated_at: current_date
+        )
 
-      expense_count += 1
+        expense_count += 1
+      rescue => e
+        puts "Skipped an expense on #{current_date} due to error: #{e.message}"
+        puts "Details: Amount attempted: #{amount}, Category: #{category.name}"
+      end
 
       # Print progress every 100 expenses
       if expense_count % 100 == 0
@@ -165,6 +170,10 @@ end
 
 puts "Seed data created successfully!"
 puts "Total categories: #{Category.count}"
-puts "Total expenses: #{Expense.count}"
-puts "Date range: #{Expense.minimum(:created_at).to_date} to #{Expense.maximum(:created_at).to_date}"
-puts "Total amount: $#{Expense.sum(:amount).round(2)}"
+
+if Expense.any?
+  puts "Date range: #{Expense.minimum(:created_at).to_date} to #{Expense.maximum(:created_at).to_date}"
+  puts "Total amount: $#{Expense.sum(:amount).round(2)}"
+else
+  puts "No expenses created."
+end
